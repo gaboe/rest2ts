@@ -1,0 +1,192 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Test multipart with JSON",
+    "description": "Request bodies declaring both application/json and multipart/form-data",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/items": {
+      "post": {
+        "description": "JSON and multipart with different schemas, the request type comes from JSON",
+        "operationId": "createItem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateItemRequestDTO"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateItemWithFilesRequestDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Created."
+          }
+        }
+      }
+    },
+    "/api/claims": {
+      "post": {
+        "description": "JSON and multipart with the same schema",
+        "operationId": "createClaim",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClaimRequestDTO"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClaimRequestDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Created."
+          }
+        }
+      }
+    },
+    "/api/avatars": {
+      "post": {
+        "description": "JSON only",
+        "operationId": "createAvatar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateItemRequestDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Created."
+          }
+        }
+      },
+      "put": {
+        "description": "Multipart only on a path whose POST is JSON",
+        "operationId": "uploadAvatar",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadAvatarRequestDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Uploaded."
+          }
+        }
+      }
+    },
+    "/api/documents": {
+      "post": {
+        "description": "Multipart only",
+        "operationId": "uploadDocument",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadAvatarRequestDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Uploaded."
+          }
+        }
+      },
+      "patch": {
+        "description": "JSON only on a path whose POST is multipart",
+        "operationId": "renameDocument",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateItemRequestDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Renamed."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateItemRequestDTO": {
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CreateItemWithFilesRequestDTO": {
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "string",
+            "description": "JSON encoded CreateItemRequestDTO"
+          },
+          "files[]": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "CreateClaimRequestDTO": {
+        "required": ["description"],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "attachments[]": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "UploadAvatarRequestDTO": {
+        "required": ["file"],
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}

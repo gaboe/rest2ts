@@ -247,16 +247,45 @@ const addSchemaAllOf = (
   return `\n\t${properties}`;
 };
 
+const getRequestBodyOperation = (endpointDescription: EndpointDescription) => {
+  switch (endpointDescription.methodType) {
+    case "POST":
+      return endpointDescription.pathObject.post;
+    case "PUT":
+      return endpointDescription.pathObject.put;
+    case "PATCH":
+      return endpointDescription.pathObject.patch;
+    default:
+      return undefined;
+  }
+};
+
+const isMultipartRequest = (
+  endpointDescription: EndpointDescription,
+): boolean => {
+  const content =
+    getRequestBodyOperation(endpointDescription)?.requestBody?.content;
+  const multipart = content?.["multipart/form-data"];
+  const json = content?.["application/json"];
+
+  if (!multipart) {
+    return false;
+  }
+
+  if (!json) {
+    return true;
+  }
+
+  return !!json.schema?.$ref && json.schema.$ref === multipart.schema?.$ref;
+};
+
 export const getMultipartConversion = (
   endpointDescription: EndpointDescription,
   formattedRequestContractType: string,
   paramType: string,
   paramName: string,
 ): string => {
-  const isMultipart =
-    !!endpointDescription.pathObject.post?.requestBody?.content[
-      "multipart/form-data"
-    ];
+  const isMultipart = isMultipartRequest(endpointDescription);
 
   if (!!formattedRequestContractType) {
     return `const requestData = getApiRequestData<${paramType}>(${paramName}, ${isMultipart});\n`;
