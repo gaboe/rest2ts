@@ -23,7 +23,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          # npm 11.5.1+ is required for OIDC trusted publishing; Node 22 ships npm 10.
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
 
       - name: Install dependencies and build
