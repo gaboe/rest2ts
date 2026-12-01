@@ -14,6 +14,7 @@ const cases = [
   "swagger_2_0",
   "multipart_formdata",
   "multipart_formdata_multiplefiles",
+  "multipart_formdata_with_json",
   "common_prefix_api_v1",
   "common_prefix_countryCode",
   "common_prefix_v1",
